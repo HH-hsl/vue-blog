@@ -6,12 +6,29 @@ const router = createRouter({
     {
       path: '/login',
       name: 'Login',
-      component: () => import('../views/login.vue')
+      component: () => import('../views/Login.vue')
     },
     {
       path: '/register',
       name: 'Register',
-      component: () => import('../views/register.vue')
+      component: () => import('../views/Register.vue')
+    },
+    {
+      path: '/',
+      name: 'Home',
+      component: () => import('../views/Home/index.vue'),
+      children: [
+        {
+          path: '/post/:id',
+          name: 'PostDetail',
+          component: () => import('../views/Detail.vue')
+        }
+      ],
+
+    },
+    {
+      path: '/loginform',
+      component: () => import('../views/LoginForm.vue')
     }
   ],
 })

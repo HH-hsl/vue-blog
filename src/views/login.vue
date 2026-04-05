@@ -10,9 +10,9 @@
                 <div class="title">
                     <h2>登录</h2>
                 </div>
-                <form method="post" action="/login">
-                    <input class="item" type="text" name="username" placeholder="用户名">
-                    <input class="item" type="password" name="password" placeholder="密码">
+                <form   @submit.prevent="handleLogin">
+                    <input class="item" type="text" v-model="form.username" placeholder="用户名">
+                    <input class="item" type="password" v-model="form.password" placeholder="密码">
                     <input class="item btn" type="submit" value="登录">
                 </form>
             </div>
@@ -21,6 +21,64 @@
 </template>
 
 <script setup >
+import axios from 'axios';
+import { onMounted, ref } from 'vue';
+const request = axios.create({
+    baseURL: 'http://localhost:3000', // 统一接口前缀
+    timeout: 5000, // 请求超时时间
+    headers: {
+        'Content-Type': 'application/json'
+    }
+});
+const form = ref({
+    username: '',
+    password: ''
+});
+const userList = ref([]);
+const handleLogin = async () => {
+    // 基础校验
+    if (!form.value.username || !form.value.password) {
+        alert('请输入用户名和密码！');
+        return;
+    }
+
+    try {
+        const res = await request.post('/api/login', form.value);
+        if (res.data?.code === '2000') { // 修复：res.data 层级问题
+            alert(res.data.msg);
+            // 登录成功后自动请求用户列表
+            getUsers();
+        } else {
+            alert(res.data?.msg || '登录失败');
+        }
+    } catch (err) {
+        alert('登录请求失败：' + (err.message || '网络异常'));
+        console.error('登录错误：', err);
+    }
+};
+const getUsers = async () => {
+    try {
+        const res = await request.get('/api/user/all');
+        if (res.data?.code === '2000') { // 修复：res.data 层级问题
+            userList.value = res.data.data;
+        } else {
+            alert('获取用户列表失败：' + res.data?.msg || '接口异常');
+        }
+    } catch (err) {
+        alert('获取用户列表失败：' + (err.message || '网络异常'));
+        console.error('获取用户列表错误：', err);
+    }
+};
+onMounted(async ()=>{
+    try {
+        // 修复：原请求无意义，可移除或补充逻辑
+        await request.get('/login'); 
+        // 可选：如果需要默认加载用户列表则保留，否则移除
+        // getUsers();
+    } catch (err) {
+        console.warn('初始化请求失败：', err);
+    }
+})
     
 </script>
 
